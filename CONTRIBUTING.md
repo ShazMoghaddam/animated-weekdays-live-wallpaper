@@ -23,15 +23,14 @@ The site's own files are in `site/`.
 
 ## Adding a display font
 
-Add a chip to the Font row and the name to `FONTS`, then add the font to `scripts/embed-fonts.py` and rebuild. Use a font under the SIL Open Font License.
+Add it to a group in `FONT_GROUPS` (family, name in the menu, menu size), then to `scripts/embed-fonts.py`, and rebuild. A variable font also needs an entry in `PINNED` there. Use a font under the SIL Open Font License.
 
 ## Rebuilding the fonts
 
 The fonts are built into the page, cut down to the characters it uses. After changing any text, rebuild them:
 
 ```sh
-npm install --prefix /tmp/fonts @fontsource-variable/inter @fontsource/poppins @fontsource/montserrat \
-  @fontsource/rubik-mono-one @fontsource/monoton @fontsource/reem-kufi @fontsource/noto-sans-hebrew @fontsource/noto-sans-jp
+# the full npm install line is at the top of scripts/embed-fonts.py; run it first
 pip install fonttools brotli
 python3 scripts/embed-fonts.py /tmp/fonts/node_modules
 ```

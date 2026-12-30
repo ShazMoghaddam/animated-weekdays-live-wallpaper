@@ -3,7 +3,7 @@
     pip install playwright && playwright install chromium
     python3 docs/capture.py
 
-Writes docs/wallpaper.png, docs/settings.png, docs/languages.png,
+Writes docs/wallpaper.png, docs/settings.png, docs/fonts.png, docs/languages.png,
 docs/banner.png and docs/social-preview.png. The clock is pinned to a
 Wednesday morning and the breathing is frozen on one frame, so the images
 are the same every time.
@@ -69,10 +69,35 @@ async def main():
         await ctx.close()
 
         # Settings open, with a custom colour and font
-        ctx, page = await open_wallpaper(browser, 1280, 720, {"BG": "#101820", "FG": "#d4ff3a", "fontName": "Poppins"})
+        ctx, page = await open_wallpaper(browser, 1280, 800, {"BG": "#101820", "FG": "#d4ff3a", "fontName": "Bodoni Moda"})
         await page.click("#settingsBtn")
+        await page.click("#fontBtn")
+        await page.mouse.move(900, 700)
         await page.clock.run_for(600)
         await page.screenshot(path=OUT / "settings.png")
+        await ctx.close()
+
+        # Every display font on one sheet
+        ctx, page = await open_wallpaper(browser, 1600, 900)
+        await page.evaluate("""async () => {
+          const word = DAYS_ALL.en[1], sheet = document.createElement('div');
+          sheet.style.cssText = 'position:fixed;inset:0;z-index:99;background:#000;color:#fff;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:20px 48px;gap:0 40px';
+          for (const [family, name] of Object.values(FONT_GROUPS).flat()) {
+            const cell = document.createElement('div'), big = document.createElement('div'), small = document.createElement('div');
+            big.textContent = word; small.textContent = family === 'DSEG14' ? 'DSEG14' : name;
+            big.style.cssText = `font:${ONE_WEIGHT.has(family) ? 400 : 900} 60px/1.2 "${family}";white-space:nowrap;width:max-content;transform-origin:left bottom`;
+            small.style.cssText = 'font:500 16px/1.4 Inter;color:#fff';
+            cell.append(big, small); sheet.append(cell);
+          }
+          document.body.append(sheet);
+          await document.fonts.ready;
+          for (const cell of sheet.children) {
+            const big = cell.firstChild, fit = Math.min(1, cell.clientWidth / big.offsetWidth);
+            big.style.transform = `scale(${fit})`;
+          }
+        }""")
+        await page.clock.run_for(300)
+        await page.screenshot(path=OUT / "fonts.png")
         await ctx.close()
 
         # Persian, Japanese and Hebrew side by side

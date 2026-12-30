@@ -1,4 +1,4 @@
-"""Build the wallpaper's fonts into the HTML file itself.
+r"""Build the wallpaper's fonts into the HTML file itself.
 
 Each font is cut down to the characters the page actually uses, so the file
 works offline and makes no requests to Google Fonts. Run it again after
@@ -6,7 +6,11 @@ changing any text in the wallpaper (a new language, a new label).
 
     npm install --prefix /tmp/fonts @fontsource-variable/inter @fontsource/poppins \
         @fontsource/montserrat @fontsource/rubik-mono-one @fontsource/monoton \
-        @fontsource/reem-kufi @fontsource/noto-sans-hebrew @fontsource/noto-sans-jp
+        @fontsource-variable/bodoni-moda @fontsource/oswald @fontsource/smooch-sans \
+        @fontsource/sofia-sans-extra-condensed @fontsource/shrikhand @fontsource/limelight \
+        @fontsource/stardos-stencil @fontsource/allerta-stencil @fontsource/black-ops-one \
+        @fontsource-variable/doto @fontsource/codystar dseg \
+        @fontsource/reem-kufi @fontsource/noto-sans-hebrew @fontsource/noto-sans-jp@5
     pip install fonttools brotli
     python3 scripts/embed-fonts.py /tmp/fonts/node_modules
 
@@ -21,6 +25,7 @@ from pathlib import Path
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = next(ROOT.glob("Animated-*-Live-Wallpaper.html"))
@@ -42,11 +47,32 @@ FONTS = [
     ("Montserrat", "900", "@fontsource/montserrat/files/montserrat-latin-900-normal.woff2", LATIN),
     ("Rubik Mono One", "400", "@fontsource/rubik-mono-one/files/rubik-mono-one-latin-400-normal.woff2", LATIN),
     ("Monoton", "400", "@fontsource/monoton/files/monoton-latin-400-normal.woff2", LATIN),
+    ("Bodoni Moda", "400", "@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2", LATIN),
+    ("Oswald", "400", "@fontsource/oswald/files/oswald-latin-300-normal.woff2", LATIN),
+    ("Smooch Sans", "400", "@fontsource/smooch-sans/files/smooch-sans-latin-400-normal.woff2", LATIN),
+    ("Sofia Sans Extra Condensed", "400", "@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-500-normal.woff2", LATIN),
+    ("Shrikhand", "400", "@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2", LATIN),
+    ("Limelight", "400", "@fontsource/limelight/files/limelight-latin-400-normal.woff2", LATIN),
+    ("Stardos Stencil", "400", "@fontsource/stardos-stencil/files/stardos-stencil-latin-700-normal.woff2", LATIN),
+    ("Allerta Stencil", "400", "@fontsource/allerta-stencil/files/allerta-stencil-latin-400-normal.woff2", LATIN),
+    ("Black Ops One", "400", "@fontsource/black-ops-one/files/black-ops-one-latin-400-normal.woff2", LATIN),
+    ("Doto", "400", "@fontsource-variable/doto/files/doto-latin-full-normal.woff2", LATIN),
+    ("Codystar", "400", "@fontsource/codystar/files/codystar-latin-400-normal.woff2", LATIN),
+    ("DSEG14", "400", "dseg/fonts/DSEG14-Classic/DSEG14Classic-Bold.woff2", LATIN),
     ("Reem Kufi", "700", "@fontsource/reem-kufi/files/reem-kufi-arabic-700-normal.woff2", PERSIAN),
     ("Noto Sans Hebrew", "900", "@fontsource/noto-sans-hebrew/files/noto-sans-hebrew-hebrew-900-normal.woff2", HEBREW),
     # Japanese comes in many numbered slices; only the ones holding our characters are kept
     ("Noto Sans JP", "900", "@fontsource/noto-sans-jp/files/noto-sans-jp-[0-9]*-900-normal.woff2", CJK),
 ]
+
+
+# Variable fonts frozen at one setting. Bodoni's thin strokes vanish at its
+# display size (opsz 96), so it uses a sturdier cut.
+PINNED = {"Bodoni Moda": {"opsz": 28, "wght": 500}, "Doto": {"ROND": 0, "wght": 900}}
+
+# DSEG is a reserved font name: its licence asks for modified versions to be
+# renamed, so the file goes in whole.
+UNMODIFIED = {"DSEG14"}
 
 
 def used_characters(html: str) -> set[int]:
@@ -71,9 +97,13 @@ def unicode_range(cps: list[int]) -> str:
     return ",".join(out)
 
 
-def cut(path: str, wanted: set[int]):
+def cut(path: str, wanted: set[int], family: str):
     font = TTFont(path)
     keep = sorted(wanted & set(font.getBestCmap()))
+    if family in UNMODIFIED:
+        return Path(path).read_bytes(), keep
+    if family in PINNED:
+        font = instancer.instantiateVariableFont(font, PINNED[family])
     if not keep:
         return None, []
     opts = subset.Options()
@@ -103,7 +133,7 @@ def main():
         if not files:
             sys.exit(f"Missing {pattern}: install the packages listed at the top of this script.")
         for f in files:
-            data, keep = cut(f, {c for c in wanted if scope(c)})
+            data, keep = cut(f, {c for c in wanted if scope(c)}, family)
             if not data:
                 continue
             total += len(data)
