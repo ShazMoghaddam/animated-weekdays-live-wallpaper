@@ -19,6 +19,7 @@ Animated Weekdays is a live wallpaper that shows today's name in big, heavy lett
 - **Seven languages.** English, French, German, Spanish, Japanese, Persian and Hebrew, each in a typeface made for its script, with right-to-left text handled properly.
 - **Your look.** Any background and text colour, 15+ display fonts from magazine to army stencil to digital clock, and a dimmer for a softer screen at night.
 - **A clock, your way.** Time and date in the corner, in 24-hour or 12-hour time, or hidden.
+- **Nothing in the way.** The corner buttons and the pointer fade out after three seconds, and come back when you move the mouse, tap or press a key.
 - **Share a look.** Copy a link that opens the wallpaper with your font, colours, language and clock.
 - **Any screen.** The word sizes itself to fit, from a phone to a 4K monitor, and stays sharp on Retina and high-resolution displays.
 - **Stays awake.** The screen doesn't sleep or switch to the screensaver while the wallpaper is showing in a browser tab, in browsers that support it.
@@ -55,9 +56,9 @@ https://shazmoghaddam.github.io/animated-weekdays-live-wallpaper/wallpaper/
 
 | Control | Where | What it does |
 | --- | --- | --- |
-| Settings | Bottom left | Opens the panel below |
-| Full screen | Bottom right | Full screen on or off (hidden on iPhone, which doesn't allow it) |
-| The word | Anywhere on it | Pauses or resumes the breathing |
+| Settings | Bottom left | Opens the panel below. Fades out when idle |
+| Full screen | Bottom right | Full screen on or off. Fades out when idle (hidden on iPhone, which doesn't allow it) |
+| The word | Anywhere on it | Pauses or resumes the breathing. On touch, if the buttons are hidden, the first tap brings them back |
 | <kbd>Esc</kbd> | | Closes Settings |
 
 ### Settings

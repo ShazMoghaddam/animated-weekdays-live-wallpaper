@@ -4,7 +4,7 @@ For phone, tablet and desktop sizes, in every language, with breathing on
 and off, it fails if the page throws an error, makes a network request, or
 draws the word wider than the screen.
 It then tries every font with every
-day, and checks the clock settings and share link.
+day, and checks the clock settings, share link and fading buttons.
 
     pip install playwright && playwright install chromium
     python3 scripts/smoke-test.py
@@ -91,6 +91,54 @@ async def check_settings(browser):
     return problems
 
 
+async def check_idle(browser):
+    """The corner buttons fade when idle and come back. Returns a list of problems."""
+    problems = []
+    idle = "document.body.classList.contains('idle')"
+    ctx = await browser.new_context(viewport={"width": 1280, "height": 800})
+    page = await ctx.new_page()
+    await page.goto(PAGE.as_uri())
+    if await page.evaluate(idle):
+        problems.append("buttons hidden on opening")
+    await page.wait_for_timeout(3800)
+    if await page.evaluate("getComputedStyle(settingsBtn).opacity") != "0":
+        problems.append("buttons did not fade when idle")
+    if not await page.is_visible("#datetime"):
+        problems.append("clock faded with the buttons")
+    await page.mouse.move(300, 300)
+    if await page.evaluate(idle):
+        problems.append("moving the mouse did not bring the buttons back")
+    await page.click("#settingsBtn")
+    await page.wait_for_timeout(3800)
+    if await page.evaluate(idle):
+        problems.append("buttons faded while Settings was open")
+    await page.keyboard.press("Escape")
+    await page.wait_for_timeout(6800)
+    if not await page.evaluate(idle):
+        problems.append("buttons did not fade after closing Settings")
+    await page.reload()
+    await page.keyboard.press("Tab")
+    await page.wait_for_timeout(3800)
+    if await page.evaluate(idle):
+        problems.append("buttons faded under the keyboard")
+    await ctx.close()
+
+    # Touch: the first tap shows the buttons, the second pauses
+    ctx = await browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    page = await ctx.new_page()
+    await page.goto(PAGE.as_uri())
+    await page.evaluate("animated = true")
+    await page.wait_for_timeout(3800)
+    await page.touchscreen.tap(195, 300)
+    if await page.evaluate(f"{idle} || paused"):
+        problems.append("first tap should only bring the buttons back")
+    await page.touchscreen.tap(195, 300)
+    if not await page.evaluate("paused"):
+        problems.append("second tap should pause")
+    await ctx.close()
+    return problems
+
+
 async def main():
     failures = []
     async with async_playwright() as p:
@@ -120,6 +168,9 @@ async def main():
                     await ctx.close()
         problems = await check_settings(browser)
         print(("FAIL " if problems else "ok   ") + "fonts, clock settings and share link", *problems)
+        failures += problems
+        problems = await check_idle(browser)
+        print(("FAIL " if problems else "ok   ") + "buttons fade when idle", *problems)
         failures += problems
         await browser.close()
     if failures:
