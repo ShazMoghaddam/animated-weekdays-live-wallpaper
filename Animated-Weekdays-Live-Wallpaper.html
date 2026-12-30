@@ -599,6 +599,16 @@
     body.embedded #fullscreenBtn,
     body.embedded #panel { display: none; }
 
+    /* Nobody touching it: just the word and the clock */
+    #settingsBtn, #fullscreenBtn { transition: opacity 0.4s ease, border-color 0.2s ease, background 0.2s ease; }
+    body.idle #settingsBtn,
+    body.idle #fullscreenBtn { opacity: 0; pointer-events: none; }
+    body.idle, body.idle #canvas { cursor: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #settingsBtn, #fullscreenBtn { transition: none; }
+    }
+
     /* Browsers without full screen (iPhone): no button */
     #fullscreenBtn[hidden] { display: none; }
 
@@ -1353,6 +1363,7 @@
 
   canvas.addEventListener('click', () => {
     if (panel.classList.contains('open')) return; // this tap just closes Settings
+    if (tapWoke) return;   // this tap just brought the buttons back
     if (!animated) return; // nothing to pause in static mode
     paused = !paused;
     pauseHintText.textContent = paused ? 'Paused · tap to resume' : 'Resumed';
@@ -1360,6 +1371,54 @@
     clearTimeout(pauseHintTimer);
     pauseHintTimer = setTimeout(() => pauseHint.classList.remove('show'), 1400);
   });
+
+  /* ═══════════════════════════════════════════════════════
+     FADE THE BUTTONS WHEN IDLE
+     After 3 seconds without the mouse, a tap or a key, the corner
+     buttons and the pointer fade out. Any of those brings them back.
+     They stay while Settings is open or the keyboard is on a button.
+  ═══════════════════════════════════════════════════════ */
+  const IDLE_AFTER = 3000;
+  let idleTimer;
+  let tapWoke = false;   // on touch, the first tap only brings the buttons back
+  let tabbing = false;   // moving around with the Tab key
+  let lastX, lastY;
+
+  function goIdle() {
+    const onButton = tabbing && [settingsBtn, fullscreenBtn].includes(document.activeElement);
+    if (panel.classList.contains('open') || onButton) {
+      idleTimer = setTimeout(goIdle, IDLE_AFTER);
+      return;
+    }
+    document.body.classList.add('idle');
+  }
+
+  function wake() {
+    document.body.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(goIdle, IDLE_AFTER);
+  }
+
+  if (!EMBEDDED) {
+    document.addEventListener('pointermove', e => {
+      /* Browsers can send a move when only the page changed, not the mouse */
+      if (e.clientX === lastX && e.clientY === lastY) return;
+      lastX = e.clientX; lastY = e.clientY;
+      tabbing = false;
+      if (e.pointerType === 'mouse') wake();
+    });
+    document.addEventListener('pointerdown', e => {
+      tabbing = false;
+      tapWoke = e.pointerType !== 'mouse' && document.body.classList.contains('idle');
+      wake();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Tab') tabbing = true;
+      wake();
+    });
+    document.addEventListener('focusin', wake);
+    wake();
+  }
 
   /* ═══════════════════════════════════════════════════════
      FULLSCREEN TOGGLE

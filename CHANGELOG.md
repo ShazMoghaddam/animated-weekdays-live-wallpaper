@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 (2026-12-30)
+
+### Added
+- **The buttons fade away when you're not using them.** After three seconds without the mouse, a tap or a key, the settings and full screen buttons and the pointer fade out, leaving just the word and the clock. Move the mouse, tap or press a key to bring them back. They stay put while Settings is open or when you reach them with the keyboard.
+
+### Changed
+- On touch screens, when the buttons are hidden, the first tap brings them back. The next one pauses the breathing as before.
+
 ## 1.1.0 (2026-12-30)
 
 ### Added
