@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.0 (2026-12-30)
+
+### Added
+- **Twelve new fonts**, 17 in all: Bodoni Moda (the fashion magazine look), Oswald Light, Smooch Sans, Sofia Sans Extra Condensed, Shrikhand, Limelight, Stardos Stencil, Allerta Stencil, Black Ops, Doto, Codystar and DSEG14, a digital clock face. All are open source and built into the file.
+- **Clock settings.** Show or hide the clock, and choose 24-hour or 12-hour time. Both are remembered.
+- **Share a look.** A button in Settings copies a link that opens the wallpaper with your font, colours, language and clock. It doesn't replace the other person's saved settings until they change something.
+- **Reduced motion.** Shared looks and the site's preview stay still on devices that ask for less motion.
+
+### Changed
+- **A new Settings menu.** Fonts are in a dropdown, grouped by style and shown in their own typeface, with arrow keys to try them. Related settings sit together, and the text and switches are brighter.
+
+### Fixed
+- **The date was hard to read.** It was tiny and half see-through. It's now full white and larger, on a darker window that holds up on light backgrounds.
+- **The corner buttons nearly vanished on light backgrounds.** They now show on any colour.
+- The font rebuild instructions pin the Japanese font package to version 5, as version 6 no longer ships the files the script uses.
+
 ## 1.0.1 (2026-11-26)
 
 ### Fixed
